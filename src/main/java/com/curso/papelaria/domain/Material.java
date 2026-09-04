@@ -1,19 +1,79 @@
 package com.curso.papelaria.domain;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.Objects;
 
+@Entity
+@Table(
+        name = "material",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_material_codigo",
+                columnNames = "codigo"
+        )
+)
 public class Material {
 
-    private final String codigo;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 50)
+    private String codigo;
+
+    @Column(nullable = false, length = 150)
     private String descricao;
+
+    @Column(
+            name = "quantidade_estoque",
+            nullable = false,
+            precision = 18,
+            scale = 3
+    )
     private BigDecimal quantidadeEstoque;
+
+    @Column(
+            name = "preco_unitario",
+            nullable = false,
+            precision = 18,
+            scale = 2
+    )
     private BigDecimal precoUnitario;
-    private final LocalDate dataCadastro;
+
+    @Column(name = "data_cadastro", nullable = false)
+    private LocalDate dataCadastro;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private Status status;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+            name = "categoria_material_id",
+            nullable = false,
+            foreignKey = @ForeignKey(
+                    name = "fk_material_categoria_material"
+            )
+    )
     private CategoriaMaterial categoria;
+
+    protected Material() {
+    }
 
     public Material(
             String codigo,
@@ -117,6 +177,10 @@ public class Material {
         }
 
         this.categoria = categoria;
+    }
+
+    public Long getId() {
+        return id;
     }
 
     public String getCodigo() {

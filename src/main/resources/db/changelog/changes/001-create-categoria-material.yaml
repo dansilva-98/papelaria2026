@@ -1,0 +1,48 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-01-create-categoria-material
+      author: aluno
+      changes:
+        - createTable:
+            tableName: categoria_material
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_categoria_material
+                    nullable: false
+
+              - column:
+                  name: nome
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+
+      rollback:
+        - dropTable:
+            tableName: categoria_material
+
+  - changeSet:
+      id: 001-02-check-status-categoria-material
+      author: aluno
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE categoria_material
+              ADD CONSTRAINT ck_categoria_material_status
+              CHECK (status IN ('ATIVO', 'INATIVO'))
+
+      rollback:
+        - sql:
+            sql: >
+              ALTER TABLE categoria_material
+              DROP CONSTRAINT ck_categoria_material_status
