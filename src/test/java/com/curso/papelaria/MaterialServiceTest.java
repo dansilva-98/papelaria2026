@@ -1,24 +1,26 @@
 package com.curso.papelaria;
 
 import com.curso.papelaria.application.MaterialService;
+import com.curso.papelaria.application.RecursoNaoEncontradoException;
 import com.curso.papelaria.domain.CategoriaMaterial;
 import com.curso.papelaria.domain.Material;
 import com.curso.papelaria.repository.CategoriaMaterialRepository;
+import com.curso.papelaria.repository.MaterialRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
+import com.curso.papelaria.application.FornecedorService;
+import com.curso.papelaria.domain.Fornecedor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import com.curso.papelaria.application.RecursoNaoEncontradoException;
-import com.curso.papelaria.repository.MaterialRepository;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -29,10 +31,13 @@ class MaterialServiceTest {
     private MaterialService materialService;
 
     @Autowired
-    private MaterialRepository materialRepository;
+    private FornecedorService fornecedorService;
 
     @Autowired
     private CategoriaMaterialRepository categoriaRepository;
+
+    @Autowired
+    private MaterialRepository materialRepository;
 
     @Test
     void deveCadastrarMaterialComCategoria() {
@@ -48,8 +53,10 @@ class MaterialServiceTest {
                         "Caderno universitário",
                         new BigDecimal("10.000"),
                         new BigDecimal("25.00"),
+                        new BigDecimal("5.000"),
                         LocalDate.of(2026, 9, 3),
-                        categoria.getId()
+                        categoria.getId(),
+                        null
                 );
 
         assertNotNull(cadastrado.getId());
@@ -59,7 +66,13 @@ class MaterialServiceTest {
                 cadastrado.getCategoria().getId()
         );
 
+        assertEquals(
+                0,
+                new BigDecimal("5.000")
+                        .compareTo(cadastrado.getEstoqueMinimo())
+        );
     }
+
     @Test
     void naoDeveCadastrarMaterialQuandoCategoriaNaoExiste() {
 
@@ -70,8 +83,10 @@ class MaterialServiceTest {
                         "Caneta azul",
                         new BigDecimal("10.000"),
                         new BigDecimal("3.50"),
+                        new BigDecimal("2.000"),
                         LocalDate.of(2026, 9, 3),
-                        999999L
+                        999999L,
+                        null
                 )
         );
 
@@ -79,6 +94,7 @@ class MaterialServiceTest {
                 materialRepository.existsByCodigo("TESTE-002")
         );
     }
+
     @Test
     void deveListarMateriaisDaCategoria() {
 
@@ -92,8 +108,10 @@ class MaterialServiceTest {
                 "Caneta azul",
                 new BigDecimal("10.000"),
                 new BigDecimal("3.50"),
+                new BigDecimal("3.000"),
                 LocalDate.of(2026, 9, 3),
-                categoria.getId()
+                categoria.getId(),
+                null
         );
 
         materialService.cadastrar(
@@ -101,8 +119,10 @@ class MaterialServiceTest {
                 "Caneta preta",
                 new BigDecimal("8.000"),
                 new BigDecimal("3.80"),
+                new BigDecimal("2.000"),
                 LocalDate.of(2026, 9, 3),
-                categoria.getId()
+                categoria.getId(),
+                null
         );
 
         var materiais =
@@ -111,5 +131,43 @@ class MaterialServiceTest {
                 );
 
         assertEquals(2, materiais.size());
+    }
+    @Test
+    void deveCadastrarMaterialComFornecedor() {
+
+        CategoriaMaterial categoria =
+                categoriaRepository.save(
+                        new CategoriaMaterial("Papéis")
+                );
+
+        Fornecedor fornecedor =
+                fornecedorService.cadastrar(
+                        "Distribuidora de Papéis Ltda",
+                        "33333333000133"
+                );
+
+        Material cadastrado =
+                materialService.cadastrar(
+                        "PAP-001",
+                        "Papel sulfite A4",
+                        new BigDecimal("20.000"),
+                        new BigDecimal("32.00"),
+                        new BigDecimal("5.000"),
+                        LocalDate.of(2026, 9, 8),
+                        categoria.getId(),
+                        fornecedor.getId()
+                );
+
+        assertNotNull(cadastrado.getFornecedor());
+
+        assertEquals(
+                fornecedor.getId(),
+                cadastrado.getFornecedor().getId()
+        );
+
+        assertEquals(
+                "Distribuidora de Papéis Ltda",
+                cadastrado.getFornecedor().getRazaoSocial()
+        );
     }
 }

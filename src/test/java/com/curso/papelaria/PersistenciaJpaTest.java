@@ -65,7 +65,7 @@ class PersistenciaJpaTest {
     }
     @Test
     @Transactional
-    void deveTerOitoChangeSetsExecutados() {
+    void deveTerDezesseisChangeSetsExecutados() {
 
         Query query = entityManager.createNativeQuery(
                 "SELECT COUNT(*) FROM databasechangelog"
@@ -73,7 +73,7 @@ class PersistenciaJpaTest {
 
         Number quantidade = (Number) query.getSingleResult();
 
-        assertEquals(8, quantidade.intValue());
+        assertEquals(16, quantidade.intValue());
     }
     @Test
     @Transactional

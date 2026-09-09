@@ -4,3 +4,5 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/changes/002-create-material.yaml
+  - include:
+      file: db/changelog/changes/003-evolucao-fornecedor-estoque-minimo.yaml

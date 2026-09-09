@@ -55,6 +55,14 @@ public class Material {
     )
     private BigDecimal precoUnitario;
 
+    @Column(
+            name = "estoque_minimo",
+            nullable = false,
+            precision = 18,
+            scale = 3
+    )
+    private BigDecimal estoqueMinimo;
+
     @Column(name = "data_cadastro", nullable = false)
     private LocalDate dataCadastro;
 
@@ -72,14 +80,43 @@ public class Material {
     )
     private CategoriaMaterial categoria;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "fornecedor_id",
+            foreignKey = @ForeignKey(
+                    name = "fk_material_fornecedor"
+            )
+    )
+    private Fornecedor fornecedor;
+
     protected Material() {
     }
 
+    // Construtor antigo mantido temporariamente
     public Material(
             String codigo,
             String descricao,
             BigDecimal quantidadeEstoque,
             BigDecimal precoUnitario,
+            LocalDate dataCadastro) {
+
+        this(
+                codigo,
+                descricao,
+                quantidadeEstoque,
+                precoUnitario,
+                BigDecimal.ZERO,
+                dataCadastro
+        );
+    }
+
+    // Novo construtor com estoque mínimo
+    public Material(
+            String codigo,
+            String descricao,
+            BigDecimal quantidadeEstoque,
+            BigDecimal precoUnitario,
+            BigDecimal estoqueMinimo,
             LocalDate dataCadastro) {
 
         this.codigo = validarTextoObrigatorio(
@@ -100,6 +137,11 @@ public class Material {
         this.precoUnitario = validarNaoNegativo(
                 precoUnitario,
                 "Preço unitário não pode ser negativo"
+        );
+
+        this.estoqueMinimo = validarNaoNegativo(
+                estoqueMinimo,
+                "Estoque mínimo não pode ser negativo"
         );
 
         this.dataCadastro = Objects.requireNonNull(
@@ -156,6 +198,17 @@ public class Material {
         );
     }
 
+    public void alterarEstoqueMinimo(BigDecimal novoEstoqueMinimo) {
+        this.estoqueMinimo = validarNaoNegativo(
+                novoEstoqueMinimo,
+                "Estoque mínimo não pode ser negativo"
+        );
+    }
+
+    public void associarFornecedor(Fornecedor fornecedor) {
+        this.fornecedor = fornecedor;
+    }
+
     public void ativar() {
         this.status = Status.ATIVO;
     }
@@ -199,6 +252,10 @@ public class Material {
         return precoUnitario;
     }
 
+    public BigDecimal getEstoqueMinimo() {
+        return estoqueMinimo;
+    }
+
     public LocalDate getDataCadastro() {
         return dataCadastro;
     }
@@ -209,6 +266,10 @@ public class Material {
 
     public CategoriaMaterial getCategoria() {
         return categoria;
+    }
+
+    public Fornecedor getFornecedor() {
+        return fornecedor;
     }
 
     private static String validarTextoObrigatorio(

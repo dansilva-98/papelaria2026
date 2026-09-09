@@ -1,0 +1,149 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-01-create-fornecedor
+      author: aluno
+      changes:
+        - createTable:
+            tableName: fornecedor
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_fornecedor
+                    nullable: false
+
+              - column:
+                  name: razao_social
+                  type: VARCHAR(150)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: cnpj
+                  type: VARCHAR(14)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+
+      rollback:
+        - dropTable:
+            tableName: fornecedor
+
+  - changeSet:
+      id: 003-02-unique-cnpj-fornecedor
+      author: aluno
+      changes:
+        - addUniqueConstraint:
+            tableName: fornecedor
+            columnNames: cnpj
+            constraintName: uk_fornecedor_cnpj
+
+      rollback:
+        - dropUniqueConstraint:
+            tableName: fornecedor
+            constraintName: uk_fornecedor_cnpj
+
+  - changeSet:
+      id: 003-03-check-status-fornecedor
+      author: aluno
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE fornecedor
+              ADD CONSTRAINT ck_fornecedor_status
+              CHECK (status IN ('ATIVO', 'INATIVO'))
+
+      rollback:
+        - sql:
+            sql: >
+              ALTER TABLE fornecedor
+              DROP CONSTRAINT ck_fornecedor_status
+
+  - changeSet:
+      id: 003-04-add-estoque-minimo
+      author: aluno
+      changes:
+        - addColumn:
+            tableName: material
+            columns:
+              - column:
+                  name: estoque_minimo
+                  type: NUMERIC(18,3)
+                  defaultValueNumeric: 0
+
+      rollback:
+        - dropColumn:
+            tableName: material
+            columnName: estoque_minimo
+
+  - changeSet:
+      id: 003-05-not-null-estoque-minimo
+      author: aluno
+      changes:
+        - addNotNullConstraint:
+            tableName: material
+            columnName: estoque_minimo
+            columnDataType: NUMERIC(18,3)
+
+      rollback:
+        - dropNotNullConstraint:
+            tableName: material
+            columnName: estoque_minimo
+            columnDataType: NUMERIC(18,3)
+
+  - changeSet:
+      id: 003-06-check-estoque-minimo
+      author: aluno
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE material
+              ADD CONSTRAINT ck_material_estoque_minimo
+              CHECK (estoque_minimo >= 0)
+
+      rollback:
+        - sql:
+            sql: >
+              ALTER TABLE material
+              DROP CONSTRAINT ck_material_estoque_minimo
+
+  - changeSet:
+      id: 003-07-add-fornecedor-id
+      author: aluno
+      changes:
+        - addColumn:
+            tableName: material
+            columns:
+              - column:
+                  name: fornecedor_id
+                  type: BIGINT
+
+      rollback:
+        - dropColumn:
+            tableName: material
+            columnName: fornecedor_id
+
+  - changeSet:
+      id: 003-08-foreign-key-fornecedor
+      author: aluno
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: material
+            baseColumnNames: fornecedor_id
+            referencedTableName: fornecedor
+            referencedColumnNames: id
+            constraintName: fk_material_fornecedor
+            onDelete: RESTRICT
+
+      rollback:
+        - dropForeignKeyConstraint:
+            baseTableName: material
+            constraintName: fk_material_fornecedor

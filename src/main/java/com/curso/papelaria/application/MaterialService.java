@@ -1,8 +1,10 @@
 package com.curso.papelaria.application;
 
 import com.curso.papelaria.domain.CategoriaMaterial;
+import com.curso.papelaria.domain.Fornecedor;
 import com.curso.papelaria.domain.Material;
 import com.curso.papelaria.repository.CategoriaMaterialRepository;
+import com.curso.papelaria.repository.FornecedorRepository;
 import com.curso.papelaria.repository.MaterialRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,13 +18,16 @@ public class MaterialService {
 
     private final MaterialRepository materialRepository;
     private final CategoriaMaterialRepository categoriaRepository;
+    private final FornecedorRepository fornecedorRepository;
 
     public MaterialService(
             MaterialRepository materialRepository,
-            CategoriaMaterialRepository categoriaRepository) {
+            CategoriaMaterialRepository categoriaRepository,
+            FornecedorRepository fornecedorRepository) {
 
         this.materialRepository = materialRepository;
         this.categoriaRepository = categoriaRepository;
+        this.fornecedorRepository = fornecedorRepository;
     }
 
     @Transactional
@@ -31,8 +36,10 @@ public class MaterialService {
             String descricao,
             BigDecimal quantidadeEstoque,
             BigDecimal precoUnitario,
+            BigDecimal estoqueMinimo,
             LocalDate dataCadastro,
-            Long categoriaId) {
+            Long categoriaId,
+            Long fornecedorId) {
 
         if (materialRepository.existsByCodigo(codigo)) {
             throw new RecursoDuplicadoException(
@@ -53,10 +60,24 @@ public class MaterialService {
                 descricao,
                 quantidadeEstoque,
                 precoUnitario,
+                estoqueMinimo,
                 dataCadastro
         );
 
         categoria.adicionarMaterial(material);
+
+        if (fornecedorId != null) {
+
+            Fornecedor fornecedor =
+                    fornecedorRepository.findById(fornecedorId)
+                            .orElseThrow(() ->
+                                    new RecursoNaoEncontradoException(
+                                            "Fornecedor não encontrado"
+                                    )
+                            );
+
+            material.associarFornecedor(fornecedor);
+        }
 
         return materialRepository.save(material);
     }
