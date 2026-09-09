@@ -2,6 +2,7 @@ package com.curso.papelaria.repository;
 
 import com.curso.papelaria.domain.Material;
 import com.curso.papelaria.domain.Status;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -17,4 +18,12 @@ public interface MaterialRepository
     List<Material> findByCategoriaId(Long categoriaId);
 
     List<Material> findByStatus(Status status);
+
+    @Override
+    @EntityGraph(attributePaths = {"categoria", "fornecedor"})
+    List<Material> findAll();
+
+    @Override
+    @EntityGraph(attributePaths = {"categoria", "fornecedor"})
+    Optional<Material> findById(Long id);
 }
