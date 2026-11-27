@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@WithMockUser(roles = "ADMINISTRADOR")
 @Transactional
 class FornecedorControllerTest {
 
@@ -29,7 +31,7 @@ class FornecedorControllerTest {
         String json = """
                 {
                     "razaoSocial": "Distribuidora Escolar Ltda",
-                    "cnpj": "12345678000199"
+                    "cnpj": "12345678000195"
                 }
                 """;
 
@@ -46,7 +48,7 @@ class FornecedorControllerTest {
                 )
                 .andExpect(
                         jsonPath("$.cnpj")
-                                .value("12345678000199")
+                                .value("12345678000195")
                 )
                 .andExpect(
                         jsonPath("$.status")
@@ -73,7 +75,7 @@ class FornecedorControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(
                         jsonPath("$.cnpj")
-                                .value("CNPJ deve possuir 14 dígitos")
+                                .value("CNPJ inválido")
                 );
     }
 
@@ -98,7 +100,7 @@ class FornecedorControllerTest {
         String json = """
                 {
                     "razaoSocial": "Fornecedor A",
-                    "cnpj": "11111111000111"
+                    "cnpj": "11111111000191"
                 }
                 """;
 
@@ -112,7 +114,7 @@ class FornecedorControllerTest {
         String jsonDuplicado = """
                 {
                     "razaoSocial": "Fornecedor B",
-                    "cnpj": "11111111000111"
+                    "cnpj": "11111111000191"
                 }
                 """;
 

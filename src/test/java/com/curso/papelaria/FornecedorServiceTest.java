@@ -29,7 +29,7 @@ class FornecedorServiceTest {
         Fornecedor fornecedor =
                 fornecedorService.cadastrar(
                         "Papelaria Distribuidora Ltda",
-                        "12345678000199"
+                        "12345678000195"
                 );
 
         assertNotNull(fornecedor.getId());
@@ -40,7 +40,7 @@ class FornecedorServiceTest {
         );
 
         assertEquals(
-                "12345678000199",
+                "12345678000195",
                 fornecedor.getCnpj()
         );
 
@@ -55,14 +55,14 @@ class FornecedorServiceTest {
 
         fornecedorService.cadastrar(
                 "Fornecedor A",
-                "11111111000111"
+                "11111111000191"
         );
 
         assertThrows(
                 RecursoDuplicadoException.class,
                 () -> fornecedorService.cadastrar(
                         "Fornecedor B",
-                        "11111111000111"
+                        "11111111000191"
                 )
         );
     }
@@ -73,7 +73,7 @@ class FornecedorServiceTest {
         Fornecedor fornecedor =
                 fornecedorService.cadastrar(
                         "Fornecedor Teste",
-                        "22222222000122"
+                        "22222222000191"
                 );
 
         Fornecedor encontrado =

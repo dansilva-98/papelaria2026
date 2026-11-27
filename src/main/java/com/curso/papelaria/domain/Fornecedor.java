@@ -84,10 +84,12 @@ public class Fornecedor {
 
     private static String validarCnpj(String cnpj) {
 
-        if (cnpj == null || !cnpj.matches("\\d{14}")) {
-            throw new IllegalArgumentException(
-                    "CNPJ deve possuir 14 dígitos"
-            );
+        if (cnpj == null || cnpj.isBlank()) {
+            throw new IllegalArgumentException("CNPJ é obrigatório");
+        }
+
+        if (!DocumentoFiscal.cnpjValido(cnpj)) {
+            throw new IllegalArgumentException("CNPJ inválido");
         }
 
         return cnpj;
