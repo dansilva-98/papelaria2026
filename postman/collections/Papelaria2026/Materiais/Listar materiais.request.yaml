@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://localhost:8080/api/materiais?descricao=caneta&status=ATIVO&categoriaId=1&abaixoEstoqueMinimo=false&page=0&size=10&sort=descricao,asc
+method: GET
+order: 4000

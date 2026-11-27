@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/materiais/{{materialId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", function () { pm.response.to.have.status(200); });
+      pm.test("Código correto", function () { pm.expect(pm.response.json().codigo).to.eql(pm.collectionVariables.get("materialCode")); });
+    language: text/javascript
+order: 9000

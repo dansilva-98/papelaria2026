@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/materiais"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "codigo": "ERRCAT-{{suffix}}",
+      "descricao": "Material categoria inexistente",
+      "quantidadeEstoque": 10,
+      "precoUnitario": 10,
+      "estoqueMinimo": 2,
+      "dataCadastro": "2026-09-08",
+      "categoriaId": 999999,
+      "fornecedorId": null
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 404", function () { pm.response.to.have.status(404); });
+      pm.test("Mensagem correta", function () { pm.expect(pm.response.json().erro).to.eql("Categoria de material não encontrada"); });
+    language: text/javascript
+order: 2000

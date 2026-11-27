@@ -1,0 +1,16 @@
+$kind: http-request
+url: http://localhost:8080/api/materiais/1
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "descricao": "Caneta azul esferográfica",
+      "precoUnitario": 4.50,
+      "estoqueMinimo": 5.000,
+      "categoriaId": 1,
+      "fornecedorId": null
+    }
+order: 4500

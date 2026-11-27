@@ -1,0 +1,1888 @@
+{
+    "info":  {
+                 "name":  "Papelaria 2026 API (Aulas 10-17)",
+                 "description":  "Coleção consolidada: autenticação JWT com refresh, cadastros, estoque, vendas, administração, auditoria e cenários de erro.\n\nPré-requisitos: aplicação em execução; um administrador criado via INITIAL_ADMIN_* (veja README). Preencha adminLogin/adminPassword localmente. Nenhuma credencial real deve ser versionada.\n\nExecute as pastas em ordem pelo Collection Runner.",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "auth":  {
+                 "bearer":  [
+                                {
+                                    "key":  "token",
+                                    "type":  "string",
+                                    "value":  "{{accessToken}}"
+                                }
+                            ],
+                 "type":  "bearer"
+             },
+    "variable":  [
+                     {
+                         "key":  "baseUrl",
+                         "type":  "string",
+                         "value":  "http://localhost:8080"
+                     },
+                     {
+                         "key":  "adminLogin",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "adminPassword",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "operatorPassword",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "operatorToken",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "accessToken",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "refreshToken",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "suffix",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "cnpj",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "cpfCliente",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "cpfVendedor",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "cpfOperador",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "materialCode",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "categoriaId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "fornecedorId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "materialId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "pessoaClienteId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "pessoaVendedorId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "pessoaOperadorId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "clienteId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "vendedorId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "vendaId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "itemVendaId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "contaOperadorId",
+                         "type":  "string",
+                         "value":  ""
+                     }
+                 ],
+    "item":  [
+                 {
+                     "description":  "",
+                     "name":  "01 - Autenticação",
+                     "item":  [
+                                  {
+                                      "request":  {
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/autenticacao/login",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "autenticacao",
+                                                                               "login"
+                                                                           ]
+                                                              },
+                                                      "description":  "Defina adminLogin e adminPassword nas variáveis da coleção (ou no ambiente local). Não versione credenciais reais.",
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"login\": \"{{adminLogin}}\",\n  \"senha\": \"{{adminPassword}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               }
+                                                  },
+                                      "name":  "Login (administrador)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.test(\u0027Bearer com refresh token opaco\u0027, () =\u003e { pm.expect(json.tokenType).to.eql(\u0027Bearer\u0027); pm.expect(json.accessToken.split(\u0027.\u0027)).to.have.lengthOf(3); pm.expect(json.refreshToken).to.be.a(\u0027string\u0027); });",
+                                                                                    "pm.collectionVariables.set(\u0027accessToken\u0027, json.accessToken);",
+                                                                                    "pm.collectionVariables.set(\u0027refreshToken\u0027, json.refreshToken);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/autenticacao/refresh",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "autenticacao",
+                                                                               "refresh"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               }
+                                                  },
+                                      "name":  "Renovar tokens (rotação)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.collectionVariables.set(\u0027accessToken\u0027, json.accessToken);",
+                                                                                    "pm.collectionVariables.set(\u0027refreshToken\u0027, json.refreshToken);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/autenticacao/logout",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "autenticacao",
+                                                                               "logout"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               }
+                                                  },
+                                      "name":  "Logout (sessão atual)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 204\u0027, () =\u003e pm.response.to.have.status(204));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/autenticacao/logout-todos",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "autenticacao",
+                                                                               "logout-todos"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+
+                                                                 ]
+                                                  },
+                                      "name":  "Logout global (todas as sessões da conta)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 204\u0027, () =\u003e pm.response.to.have.status(204));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/contas-acesso/me",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "contas-acesso",
+                                                                               "me"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+
+                                                                 ]
+                                                  },
+                                      "name":  "Minha conta",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\u0027Sem hash de senha\u0027, () =\u003e pm.expect(pm.response.json()).to.not.have.property(\u0027senhaHash\u0027));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "description":  "",
+                     "name":  "02 - Fluxo de cadastro e estoque",
+                     "item":  [
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/health",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "health"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               }
+                                                  },
+                                      "name":  "Health",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/health",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "health"
+                                                                           ]
+                                                              },
+                                                      "description":  "Gera sufixo, CPFs e CNPJ válidos para a rodada.",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               }
+                                                  },
+                                      "name":  "Preparar dados",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "const suffix = Date.now().toString().slice(-8);",
+                                                                                    "pm.collectionVariables.set(\u0027suffix\u0027, suffix);",
+                                                                                    "const dvCnpj = (b) =\u003e { let p = b.length - 7, s = 0; for (const c of b) { s += Number(c) * p; p--; if (p \u003c 2) p = 9; } const r = s % 11; return r \u003c 2 ? 0 : 11 - r; };",
+                                                                                    "const dvCpf = (b, p0) =\u003e { let s = 0; for (let i = 0; i \u003c b.length; i++) s += Number(b[i]) * (p0 - i); const r = s % 11; return r \u003c 2 ? 0 : 11 - r; };",
+                                                                                    "const cnpjBase = \u002711\u0027 + suffix.slice(-6) + \u00270001\u0027;",
+                                                                                    "const c1 = dvCnpj(cnpjBase);",
+                                                                                    "pm.collectionVariables.set(\u0027cnpj\u0027, cnpjBase + c1 + dvCnpj(cnpjBase + c1));",
+                                                                                    "const cpf = (seed) =\u003e { const b = String(seed).padStart(9, \u00271\u0027).slice(-9); const a = dvCpf(b, 10); return b + a + dvCpf(b + a, 11); };",
+                                                                                    "pm.collectionVariables.set(\u0027cpfCliente\u0027, cpf(suffix));",
+                                                                                    "pm.collectionVariables.set(\u0027cpfVendedor\u0027, cpf(Number(suffix) + 7919));",
+                                                                                    "pm.collectionVariables.set(\u0027cpfOperador\u0027, cpf(Number(suffix) + 15838));",
+                                                                                    "pm.collectionVariables.set(\u0027materialCode\u0027, \u0027MAT-\u0027 + suffix);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "prerequest"
+                                                    },
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"nome\": \"Cadernos-{{suffix}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/categorias",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "categorias"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Cadastrar categoria",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 201\u0027, () =\u003e pm.response.to.have.status(201));",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.collectionVariables.set(\u0027categoriaId\u0027, json.id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"razaoSocial\": \"Distribuidora {{suffix}} Ltda\",\n  \"cnpj\": \"{{cnpj}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/fornecedores",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "fornecedores"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Cadastrar fornecedor",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 201\u0027, () =\u003e pm.response.to.have.status(201));",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.collectionVariables.set(\u0027fornecedorId\u0027, json.id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"codigo\": \"{{materialCode}}\",\n  \"descricao\": \"Caderno universitário\",\n  \"quantidadeEstoque\": 10.000,\n  \"precoUnitario\": 25.00,\n  \"estoqueMinimo\": 2.000,\n  \"dataCadastro\": \"2026-09-08\",\n  \"categoriaId\": {{categoriaId}},\n  \"fornecedorId\": {{fornecedorId}}\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/materiais",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "materiais"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Cadastrar material",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 201\u0027, () =\u003e pm.response.to.have.status(201));",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.collectionVariables.set(\u0027materialId\u0027, json.id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  {
+                                                                  "query":  [
+                                                                                {
+                                                                                    "key":  "page",
+                                                                                    "value":  "0"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "size",
+                                                                                    "value":  "10"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "sort",
+                                                                                    "value":  "descricao,asc"
+                                                                                }
+                                                                            ],
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/materiais?page=0\u0026size=10\u0026sort=descricao,asc",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "materiais"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+
+                                                                 ]
+                                                  },
+                                      "name":  "Pesquisar materiais (paginado)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\u0027Página\u0027, () =\u003e pm.expect(pm.response.json()).to.have.property(\u0027conteudo\u0027));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"descricao\": \"Caderno universitário 96 folhas\",\n  \"precoUnitario\": 27.50,\n  \"estoqueMinimo\": 3.000,\n  \"categoriaId\": {{categoriaId}},\n  \"fornecedorId\": {{fornecedorId}}\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/materiais/{{materialId}}",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "materiais",
+                                                                               "{{materialId}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Alterar material",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"quantidade\": 5.000\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/materiais/{{materialId}}/estoque/entradas",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "materiais",
+                                                                               "{{materialId}}",
+                                                                               "estoque",
+                                                                               "entradas"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Entrada de estoque",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\u0027Saldo 15\u0027, () =\u003e pm.expect(pm.response.json().quantidadeEstoque).to.eql(15));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"quantidade\": 1.000\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/materiais/{{materialId}}/estoque/saidas",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "materiais",
+                                                                               "{{materialId}}",
+                                                                               "estoque",
+                                                                               "saidas"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Saída de estoque",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\u0027Saldo 14\u0027, () =\u003e pm.expect(pm.response.json().quantidadeEstoque).to.eql(14));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "description":  "",
+                     "name":  "03 - Pessoas, clientes, colaboradores e vendas",
+                     "item":  [
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"nome\": \"Cliente {{suffix}}\",\n  \"email\": \"cliente.{{suffix}}@example.com\",\n  \"cpf\": \"{{cpfCliente}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/pessoas",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "pessoas"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Cadastrar pessoa (cliente)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 201\u0027, () =\u003e pm.response.to.have.status(201));",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.collectionVariables.set(\u0027pessoaClienteId\u0027, json.id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"nome\": \"Vendedor {{suffix}}\",\n  \"email\": \"vendedor.{{suffix}}@example.com\",\n  \"cpf\": \"{{cpfVendedor}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/pessoas",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "pessoas"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Cadastrar pessoa (vendedor)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 201\u0027, () =\u003e pm.response.to.have.status(201));",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.collectionVariables.set(\u0027pessoaVendedorId\u0027, json.id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"pessoaId\": {{pessoaClienteId}},\n  \"telefone\": \"11999990000\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/clientes",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "clientes"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Criar cliente",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 201\u0027, () =\u003e pm.response.to.have.status(201));",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.collectionVariables.set(\u0027clienteId\u0027, json.id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"pessoaId\": {{pessoaVendedorId}},\n  \"matricula\": \"VEN-{{suffix}}\",\n  \"funcao\": \"VENDEDOR\",\n  \"dataAdmissao\": \"2026-01-10\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/colaboradores",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "colaboradores"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Criar colaborador (vendedor)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 201\u0027, () =\u003e pm.response.to.have.status(201));",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.collectionVariables.set(\u0027vendedorId\u0027, json.id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"clienteId\": {{clienteId}},\n  \"vendedorId\": {{vendedorId}}\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/vendas",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "vendas"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Abrir venda",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 201\u0027, () =\u003e pm.response.to.have.status(201));",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.collectionVariables.set(\u0027vendaId\u0027, json.id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"materialId\": {{materialId}},\n  \"quantidade\": 2.000\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/vendas/{{vendaId}}/itens",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "vendas",
+                                                                               "{{vendaId}}",
+                                                                               "itens"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Adicionar item (preço histórico)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.collectionVariables.set(\u0027itemVendaId\u0027, json.itens[0].id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/vendas/{{vendaId}}/finalizacao",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "vendas",
+                                                                               "{{vendaId}}",
+                                                                               "finalizacao"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+
+                                                                 ]
+                                                  },
+                                      "name":  "Finalizar venda (baixa atômica, PESSIMISTIC_WRITE)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\u0027FINALIZADA\u0027, () =\u003e pm.expect(pm.response.json().status).to.eql(\u0027FINALIZADA\u0027));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/vendas/{{vendaId}}",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "vendas",
+                                                                               "{{vendaId}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+
+                                                                 ]
+                                                  },
+                                      "name":  "Consultar venda",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  {
+                                                                  "query":  [
+                                                                                {
+                                                                                    "key":  "status",
+                                                                                    "value":  "FINALIZADA"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "page",
+                                                                                    "value":  "0"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "size",
+                                                                                    "value":  "10"
+                                                                                }
+                                                                            ],
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/vendas?status=FINALIZADA\u0026page=0\u0026size=10",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "vendas"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+
+                                                                 ]
+                                                  },
+                                      "name":  "Pesquisar vendas",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "description":  "",
+                     "name":  "04 - Administração e auditoria (ADMINISTRADOR)",
+                     "item":  [
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"nome\": \"Operador {{suffix}}\",\n  \"email\": \"operador.{{suffix}}@example.com\",\n  \"cpf\": \"{{cpfOperador}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/pessoas",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "pessoas"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Pessoa do operador",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 201\u0027, () =\u003e pm.response.to.have.status(201));",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.collectionVariables.set(\u0027pessoaOperadorId\u0027, json.id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"pessoaId\": {{pessoaOperadorId}},\n  \"login\": \"operador.{{suffix}}\",\n  \"senha\": \"{{operatorPassword}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/contas-acesso",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "contas-acesso"
+                                                                           ]
+                                                              },
+                                                      "description":  "Defina operatorPassword com uma senha local de pelo menos 12 caracteres.",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Criar conta de acesso (operador)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 201\u0027, () =\u003e pm.response.to.have.status(201));",
+                                                                                    "const json = pm.response.json();",
+                                                                                    "pm.collectionVariables.set(\u0027contaOperadorId\u0027, json.id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"perfis\": [\"OPERADOR\"]\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/contas-acesso/{{contaOperadorId}}/perfis",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "contas-acesso",
+                                                                               "{{contaOperadorId}}",
+                                                                               "perfis"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Alterar perfis da conta",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"status\": \"BLOQUEADA\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/contas-acesso/{{contaOperadorId}}/status",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "contas-acesso",
+                                                                               "{{contaOperadorId}}",
+                                                                               "status"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "Bloquear conta",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  {
+                                                                  "query":  [
+                                                                                {
+                                                                                    "key":  "page",
+                                                                                    "value":  "0"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "size",
+                                                                                    "value":  "20"
+                                                                                }
+                                                                            ],
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/auditoria-seguranca?page=0\u0026size=20",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "auditoria-seguranca"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+
+                                                                 ]
+                                                  },
+                                      "name":  "Consultar auditoria de segurança",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, () =\u003e pm.response.to.have.status(200));",
+                                                                                    "pm.test(\u0027Sem segredos\u0027, () =\u003e { const t = pm.response.text(); pm.expect(t).to.not.include(\u0027senha\u0027); pm.expect(t).to.not.include(\u0027token\u0027); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  {
+                                                                  "query":  [
+                                                                                {
+                                                                                    "key":  "tipo",
+                                                                                    "value":  "LOGIN_FALHA"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "page",
+                                                                                    "value":  "0"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "size",
+                                                                                    "value":  "20"
+                                                                                }
+                                                                            ],
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/auditoria-seguranca?tipo=LOGIN_FALHA\u0026page=0\u0026size=20",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "auditoria-seguranca"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+
+                                                                 ]
+                                                  },
+                                      "name":  "Auditoria filtrada por tipo",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/materiais/{{materialId}}",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "materiais",
+                                                                               "{{materialId}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+
+                                                                 ]
+                                                  },
+                                      "name":  "Excluir material (somente ADMINISTRADOR)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 409\u0027, () =\u003e pm.response.to.have.status(409));",
+                                                                                    "// 409 esperado: o material já foi vendido (FK RESTRICT em item_venda)."
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "description":  "",
+                     "name":  "05 - Cenários de erro",
+                     "item":  [
+                                  {
+                                      "request":  {
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/materiais",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "materiais"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               }
+                                                  },
+                                      "name":  "401 sem token",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 401\u0027, () =\u003e pm.response.to.have.status(401));",
+                                                                                    "pm.test(\u0027Corpo com erro\u0027, () =\u003e pm.expect(pm.response.json().erro).to.exist);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/materiais",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "materiais"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer token.invalido.aqui"
+                                                                     }
+                                                                 ],
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               }
+                                                  },
+                                      "name":  "401 token inválido",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 401\u0027, () =\u003e pm.response.to.have.status(401));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/autenticacao/login",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "autenticacao",
+                                                                               "login"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"login\": \"inexistente.{{suffix}}\",\n  \"senha\": \"senha-incorreta-123\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "auth":  {
+                                                                   "type":  "noauth"
+                                                               }
+                                                  },
+                                      "name":  "401 login inválido (resposta genérica)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 401\u0027, () =\u003e pm.response.to.have.status(401));",
+                                                                                    "pm.test(\u0027Mensagem genérica\u0027, () =\u003e pm.expect(pm.response.json().erro).to.eql(\u0027Login ou senha inválidos\u0027));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"razaoSocial\": \"Fornecedor inválido\",\n  \"cnpj\": \"11222333000182\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/fornecedores",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "fornecedores"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "400 CNPJ inválido",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 400\u0027, () =\u003e pm.response.to.have.status(400));",
+                                                                                    "pm.test(\u0027CNPJ inválido\u0027, () =\u003e pm.expect(pm.response.json().cnpj).to.eql(\u0027CNPJ inválido\u0027));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"nome\": \"CPF inválido\",\n  \"email\": \"cpf.invalido@example.com\",\n  \"cpf\": \"11111111111\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/pessoas",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "pessoas"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "400 CPF inválido",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 400\u0027, () =\u003e pm.response.to.have.status(400));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"quantidade\": 999999.000\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/materiais/{{materialId}}/estoque/saidas",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "materiais",
+                                                                               "{{materialId}}",
+                                                                               "estoque",
+                                                                               "saidas"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "400 saída maior que o estoque",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 400\u0027, () =\u003e pm.response.to.have.status(400));",
+                                                                                    "pm.test(\u0027Estoque insuficiente\u0027, () =\u003e pm.expect(pm.response.json().erro).to.eql(\u0027Quantidade em estoque insuficiente\u0027));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/materiais/999999999",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "materiais",
+                                                                               "999999999"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+
+                                                                 ]
+                                                  },
+                                      "name":  "404 material inexistente",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 404\u0027, () =\u003e pm.response.to.have.status(404));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"razaoSocial\": \"Fornecedor duplicado\",\n  \"cnpj\": \"{{cnpj}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/fornecedores",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "fornecedores"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "409 CNPJ duplicado",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 409\u0027, () =\u003e pm.response.to.have.status(409));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"codigo\": \"{{materialCode}}\",\n  \"descricao\": \"Duplicado\",\n  \"quantidadeEstoque\": 1.000,\n  \"precoUnitario\": 1.00,\n  \"estoqueMinimo\": 0.000,\n  \"dataCadastro\": \"2026-09-08\",\n  \"categoriaId\": {{categoriaId}}\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/materiais",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "materiais"
+                                                                           ]
+                                                              },
+                                                      "description":  "",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "409 código de material duplicado",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 409\u0027, () =\u003e pm.response.to.have.status(409));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/api/auditoria-seguranca",
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "auditoria-seguranca"
+                                                                           ]
+                                                              },
+                                                      "description":  "Execute após definir operatorToken (login com a conta de operador criada na pasta 04).",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "auth":  {
+                                                                   "bearer":  [
+                                                                                  {
+                                                                                      "key":  "token",
+                                                                                      "type":  "string",
+                                                                                      "value":  "{{operatorToken}}"
+                                                                                  }
+                                                                              ],
+                                                                   "type":  "bearer"
+                                                               }
+                                                  },
+                                      "name":  "403 operador em rota administrativa",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 403\u0027, () =\u003e pm.response.to.have.status(403));",
+                                                                                    "pm.test(\u0027Acesso negado\u0027, () =\u003e pm.expect(pm.response.json().erro).to.eql(\u0027Acesso negado\u0027));"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 }
+             ]
+}

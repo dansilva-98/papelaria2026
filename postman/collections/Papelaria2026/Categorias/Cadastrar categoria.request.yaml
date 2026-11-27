@@ -1,0 +1,12 @@
+$kind: http-request
+url: http://localhost:8080/api/categorias
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nome": "Canetas"
+    }
+order: 1000

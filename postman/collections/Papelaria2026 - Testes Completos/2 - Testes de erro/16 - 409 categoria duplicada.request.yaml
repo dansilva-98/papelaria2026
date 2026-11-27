@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/categorias"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nome": "Cadernos-{{suffix}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 409", function () { pm.response.to.have.status(409); });
+      pm.test("Mensagem correta", function () { pm.expect(pm.response.json().erro).to.eql("Nome da categoria já cadastrado"); });
+    language: text/javascript
+order: 5000

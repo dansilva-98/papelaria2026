@@ -6,7 +6,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MaterialTest {
 
@@ -92,6 +95,40 @@ class MaterialTest {
 
         material.ativar();
         assertEquals(Status.ATIVO, material.getStatus());
+    }
+
+    @Test
+    void deveAlterarDadosEditaveisETrocarCategoria() {
+        CategoriaMaterial categoriaOriginal = new CategoriaMaterial("Canetas");
+        CategoriaMaterial novaCategoria = new CategoriaMaterial("Escritório");
+        Material material = novoMaterial("10.000", "3.50");
+        categoriaOriginal.adicionarMaterial(material);
+
+        material.alterarDescricao("Descrição alterada");
+        material.alterarPrecoUnitario(new BigDecimal("25.90"));
+        material.alterarEstoqueMinimo(new BigDecimal("3.000"));
+        material.alterarCategoria(novaCategoria);
+
+        assertEquals("Descrição alterada", material.getDescricao());
+        assertEquals(0, new BigDecimal("25.90").compareTo(material.getPrecoUnitario()));
+        assertEquals(0, new BigDecimal("3.000").compareTo(material.getEstoqueMinimo()));
+        assertSame(novaCategoria, material.getCategoria());
+        assertTrue(novaCategoria.getMateriais().contains(material));
+        assertTrue(categoriaOriginal.getMateriais().isEmpty());
+    }
+
+    @Test
+    void deveRemoverFornecedorNaAlteracao() {
+        Material material = novoMaterial("10.000", "3.50");
+        Fornecedor fornecedor = new Fornecedor(
+                "Distribuidora Local Ltda",
+                "11222333000181"
+        );
+
+        material.associarFornecedor(fornecedor);
+        material.alterarFornecedor(null);
+
+        assertNull(material.getFornecedor());
     }
 
     private Material novoMaterial(

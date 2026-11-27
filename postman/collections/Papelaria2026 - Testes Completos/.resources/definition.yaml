@@ -1,0 +1,19 @@
+$kind: collection
+description: Coleção de testes da API Papelaria2026. Execute na ordem pelo Collection Runner. A aplicação deve estar rodando em http://localhost:8080 com o profile dev.
+variables:
+  adminLogin: ""
+  adminPassword: ""
+  accessToken: ""
+  refreshToken: ""
+  baseUrl: http://localhost:8080
+  suffix: ""
+  categoriaId: ""
+  fornecedorId: ""
+  materialId: ""
+  cnpj: ""
+  materialCode: ""
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: "{{accessToken}}"

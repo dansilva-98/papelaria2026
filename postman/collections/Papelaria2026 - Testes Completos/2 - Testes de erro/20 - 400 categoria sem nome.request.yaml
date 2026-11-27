@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/categorias"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nome": ""
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 400", function () { pm.response.to.have.status(400); });
+      pm.test("Mensagem correta", function () { pm.expect(pm.response.json().nome).to.eql("Nome da categoria é obrigatório"); });
+    language: text/javascript
+order: 9000

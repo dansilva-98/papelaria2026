@@ -1,0 +1,12 @@
+$kind: http-request
+url: http://localhost:8080/api/materiais/1/estoque/entradas
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "quantidade": 5.000
+    }
+order: 4700

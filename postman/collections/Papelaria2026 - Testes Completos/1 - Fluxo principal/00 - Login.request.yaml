@@ -1,0 +1,24 @@
+$kind: http-request
+description: Obtém o JWT (Aula 13). Defina adminLogin e adminPassword nas variáveis da coleção; nunca versione credenciais reais.
+url: "{{baseUrl}}/api/autenticacao/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "login": "{{adminLogin}}",
+      "senha": "{{adminPassword}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", function () { pm.response.to.have.status(200); });
+      const json = pm.response.json();
+      pm.collectionVariables.set("accessToken", json.accessToken);
+      pm.collectionVariables.set("refreshToken", json.refreshToken);
+    language: text/javascript
+auth:
+  type: noauth
+order: 500

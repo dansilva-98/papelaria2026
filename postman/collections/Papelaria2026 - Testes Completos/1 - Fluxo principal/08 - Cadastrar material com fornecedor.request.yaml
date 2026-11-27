@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/api/materiais"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "codigo": "{{materialCode}}",
+      "descricao": "Caderno universitario",
+      "quantidadeEstoque": 20.000,
+      "precoUnitario": 25.00,
+      "estoqueMinimo": 5.000,
+      "dataCadastro": "2026-09-08",
+      "categoriaId": {{categoriaId}},
+      "fornecedorId": {{fornecedorId}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", function () { pm.response.to.have.status(201); });
+      const json = pm.response.json();
+      pm.collectionVariables.set("materialId", json.id);
+      pm.test("Categoria associada", function () { pm.expect(String(json.categoriaId)).to.eql(String(pm.collectionVariables.get("categoriaId"))); });
+      pm.test("Fornecedor associado", function () { pm.expect(String(json.fornecedorId)).to.eql(String(pm.collectionVariables.get("fornecedorId"))); });
+    language: text/javascript
+order: 8000

@@ -205,7 +205,32 @@ public class Material {
         );
     }
 
+    public void alterarCategoria(CategoriaMaterial novaCategoria) {
+        Objects.requireNonNull(
+                novaCategoria,
+                "Categoria é obrigatória"
+        );
+
+        if (this.categoria == novaCategoria) {
+            return;
+        }
+
+        novaCategoria.validarInclusao(this);
+        if (this.categoria != null) {
+            this.categoria.removerInternamente(this);
+        }
+        this.categoria = novaCategoria;
+        novaCategoria.adicionarInternamente(this);
+    }
+
     public void associarFornecedor(Fornecedor fornecedor) {
+        this.fornecedor = Objects.requireNonNull(
+                fornecedor,
+                "Fornecedor é obrigatório"
+        );
+    }
+
+    public void alterarFornecedor(Fornecedor fornecedor) {
         this.fornecedor = fornecedor;
     }
 

@@ -1,0 +1,12 @@
+$kind: http-request
+url: http://localhost:8080/api/materiais/1/status
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "status": "INATIVO"
+    }
+order: 4600

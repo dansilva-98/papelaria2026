@@ -1,0 +1,9 @@
+$kind: collection
+description: Cada requisicao funciona de forma independente. Edite manualmente nomes, IDs, codigos e CNPJ antes de enviar. Defina accessToken com o JWT obtido em POST /api/autenticacao/login (veja postman/Papelaria-API.postman_collection.json).
+variables:
+  accessToken: ""
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: "{{accessToken}}"

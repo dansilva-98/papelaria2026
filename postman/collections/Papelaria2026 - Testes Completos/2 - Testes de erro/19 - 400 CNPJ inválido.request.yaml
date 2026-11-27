@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/fornecedores"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "razaoSocial": "Fornecedor Invalido",
+      "cnpj": "123"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 400", function () { pm.response.to.have.status(400); });
+      pm.test("Mensagem correta", function () { pm.expect(pm.response.json().cnpj).to.eql("CNPJ inválido"); });
+    language: text/javascript
+order: 8000

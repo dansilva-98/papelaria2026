@@ -1,0 +1,32 @@
+$kind: http-request
+url: "{{baseUrl}}/api/materiais"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "codigo": "",
+      "descricao": "",
+      "quantidadeEstoque": -1,
+      "precoUnitario": -10,
+      "estoqueMinimo": -5,
+      "dataCadastro": "2026-09-08",
+      "categoriaId": {{categoriaId}},
+      "fornecedorId": null
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 400", function () { pm.response.to.have.status(400); });
+      const json = pm.response.json();
+      pm.test("Erros esperados", function () {
+        pm.expect(json).to.have.property("codigo");
+        pm.expect(json).to.have.property("descricao");
+        pm.expect(json).to.have.property("quantidadeEstoque");
+        pm.expect(json).to.have.property("precoUnitario");
+        pm.expect(json).to.have.property("estoqueMinimo");
+      });
+    language: text/javascript
+order: 7000

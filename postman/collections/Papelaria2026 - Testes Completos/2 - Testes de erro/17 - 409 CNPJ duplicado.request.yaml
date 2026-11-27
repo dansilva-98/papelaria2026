@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/fornecedores"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "razaoSocial": "Outra Distribuidora",
+      "cnpj": "{{cnpj}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 409", function () { pm.response.to.have.status(409); });
+      pm.test("Mensagem correta", function () { pm.expect(pm.response.json().erro).to.eql("CNPJ já cadastrado"); });
+    language: text/javascript
+order: 6000

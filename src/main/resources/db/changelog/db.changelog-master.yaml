@@ -6,3 +6,13 @@ databaseChangeLog:
       file: db/changelog/changes/002-create-material.yaml
   - include:
       file: db/changelog/changes/003-evolucao-fornecedor-estoque-minimo.yaml
+  - include:
+      file: db/changelog/changes/004-unique-nome-categoria-material.yaml
+  - include:
+      file: db/changelog/changes/005-pessoas-clientes-vendas.yaml
+  - include:
+      file: db/changelog/changes/006-contas-acesso.yaml
+  - include:
+      file: db/changelog/changes/007-sessoes-refresh-token.yaml
+  - include:
+      file: db/changelog/changes/008-auditoria-protecao-autenticacao.yaml

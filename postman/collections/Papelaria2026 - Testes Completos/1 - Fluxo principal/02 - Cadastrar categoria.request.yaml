@@ -1,0 +1,36 @@
+$kind: http-request
+url: "{{baseUrl}}/api/categorias"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nome": "Cadernos-{{suffix}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      const suffix = Date.now().toString().slice(-6);
+      pm.collectionVariables.set("suffix", suffix);
+      // CNPJ com dígitos verificadores válidos (Aula 10): base de 12 dígitos + 2 dígitos calculados.
+      const dv = (base) => {
+        let peso = base.length - 7, soma = 0;
+        for (const c of base) { soma += Number(c) * peso; peso--; if (peso < 2) peso = 9; }
+        const resto = soma % 11;
+        return resto < 2 ? 0 : 11 - resto;
+      };
+      const base = "11" + suffix + "0001";
+      const d1 = dv(base);
+      pm.collectionVariables.set("cnpj", base + d1 + dv(base + d1));
+      pm.collectionVariables.set("materialCode", "MAT-" + suffix);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", function () { pm.response.to.have.status(201); });
+      const json = pm.response.json();
+      pm.collectionVariables.set("categoriaId", json.id);
+      pm.test("Categoria ATIVO", function () { pm.expect(json.status).to.eql("ATIVO"); });
+    language: text/javascript
+order: 2000

@@ -50,21 +50,16 @@ public class CategoriaMaterial {
                 "Material é obrigatório"
         );
 
-        boolean codigoJaUtilizado = materiais.stream()
-                .anyMatch(item -> item != material
-                        && item.getCodigo().equals(material.getCodigo()));
-
-        if (codigoJaUtilizado) {
-            throw new IllegalArgumentException(
-                    "Código já utilizado na categoria"
-            );
-        }
-
+        validarInclusao(material);
         material.associarA(this);
+        adicionarInternamente(material);
+    }
 
-        if (!materiais.contains(material)) {
-            materiais.add(material);
-        }
+    public void alterarNome(String novoNome) {
+        this.nome = validarTextoObrigatorio(
+                novoNome,
+                "Nome da categoria é obrigatório"
+        );
     }
 
     public void ativar() {
@@ -89,6 +84,28 @@ public class CategoriaMaterial {
 
     public List<Material> getMateriais() {
         return List.copyOf(materiais);
+    }
+
+    void validarInclusao(Material material) {
+        boolean codigoJaUtilizado = materiais.stream()
+                .anyMatch(item -> item != material
+                        && item.getCodigo().equals(material.getCodigo()));
+
+        if (codigoJaUtilizado) {
+            throw new IllegalArgumentException(
+                    "Código já utilizado na categoria"
+            );
+        }
+    }
+
+    void adicionarInternamente(Material material) {
+        if (!materiais.contains(material)) {
+            materiais.add(material);
+        }
+    }
+
+    void removerInternamente(Material material) {
+        materiais.remove(material);
     }
 
     private static String validarTextoObrigatorio(

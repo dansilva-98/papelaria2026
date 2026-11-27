@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://localhost:8080/api/materiais
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "codigo": "MAT002",
+      "descricao": "Caneta azul",
+      "quantidadeEstoque": 50.000,
+      "precoUnitario": 3.50,
+      "estoqueMinimo": 10.000,
+      "dataCadastro": "2026-09-10",
+      "categoriaId": 1,
+      "fornecedorId": null
+    }
+order: 2000

@@ -85,6 +85,25 @@ class CategoriaMaterialTest {
         );
     }
 
+    @Test
+    void deveAlterarNomeDaCategoria() {
+        CategoriaMaterial categoria = new CategoriaMaterial("Canetas");
+
+        categoria.alterarNome("Canetas e marcadores");
+
+        assertEquals("Canetas e marcadores", categoria.getNome());
+    }
+
+    @Test
+    void naoDeveAlterarNomeEmBranco() {
+        CategoriaMaterial categoria = new CategoriaMaterial("Canetas");
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> categoria.alterarNome(" ")
+        );
+    }
+
     private Material novoMaterial(String codigo) {
         return new Material(
                 codigo,

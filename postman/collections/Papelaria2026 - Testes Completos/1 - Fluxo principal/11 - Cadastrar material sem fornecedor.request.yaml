@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/api/materiais"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "codigo": "SEMFOR-{{suffix}}",
+      "descricao": "Caneta azul",
+      "quantidadeEstoque": 50.000,
+      "precoUnitario": 3.50,
+      "estoqueMinimo": 10.000,
+      "dataCadastro": "2026-09-08",
+      "categoriaId": {{categoriaId}},
+      "fornecedorId": null
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", function () { pm.response.to.have.status(201); });
+      const json = pm.response.json();
+      pm.test("Fornecedor nulo", function () { pm.expect(json.fornecedorId).to.eql(null); });
+    language: text/javascript
+order: 11000

@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://localhost:8080/api/materiais
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "codigo": "MAT001",
+      "descricao": "Caderno universitario",
+      "quantidadeEstoque": 20.000,
+      "precoUnitario": 25.00,
+      "estoqueMinimo": 5.000,
+      "dataCadastro": "2026-09-10",
+      "categoriaId": 1,
+      "fornecedorId": 1
+    }
+order: 1000

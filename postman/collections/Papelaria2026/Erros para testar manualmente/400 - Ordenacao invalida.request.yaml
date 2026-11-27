@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://localhost:8080/api/materiais?sort=fornecedor.razaoSocial,asc
+method: GET
+order: 9400

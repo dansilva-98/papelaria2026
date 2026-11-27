@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/fornecedores"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "razaoSocial": "Distribuidora Escolar {{suffix}}",
+      "cnpj": "{{cnpj}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", function () { pm.response.to.have.status(201); });
+      const json = pm.response.json();
+      pm.collectionVariables.set("fornecedorId", json.id);
+      pm.test("Fornecedor ATIVO", function () { pm.expect(json.status).to.eql("ATIVO"); });
+    language: text/javascript
+order: 5000

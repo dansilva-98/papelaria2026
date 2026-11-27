@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/fornecedores"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", function () { pm.response.to.have.status(200); });
+      pm.test("Retorna lista", function () { pm.expect(pm.response.json()).to.be.an("array"); });
+    language: text/javascript
+order: 7000

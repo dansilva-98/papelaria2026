@@ -3,19 +3,22 @@ package com.curso.papelaria;
 import com.curso.papelaria.domain.CategoriaMaterial;
 import com.curso.papelaria.domain.Material;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceException;
+import jakarta.persistence.Query;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
-import jakarta.persistence.Query;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import jakarta.persistence.PersistenceException;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -23,6 +26,9 @@ class PersistenciaJpaTest {
 
     @Autowired
     private EntityManager entityManager;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     @Transactional
@@ -65,7 +71,7 @@ class PersistenciaJpaTest {
     }
     @Test
     @Transactional
-    void deveTerDezesseisChangeSetsExecutados() {
+    void deveTerTodosOsChangeSetsDasAulas04A17Executados() {
 
         Query query = entityManager.createNativeQuery(
                 "SELECT COUNT(*) FROM databasechangelog"
@@ -73,7 +79,32 @@ class PersistenciaJpaTest {
 
         Number quantidade = (Number) query.getSingleResult();
 
-        assertEquals(16, quantidade.intValue());
+        assertEquals(38, quantidade.intValue());
+
+        // 005 = pessoas/vendas, 006 = contas, 007 = refresh token, 008 = auditoria
+        for (String prefixo : new String[] {"005-01", "006-01", "007-01", "008-01"}) {
+            Number aplicados = (Number) entityManager.createNativeQuery(
+                    "SELECT COUNT(*) FROM databasechangelog WHERE id LIKE ?1")
+                    .setParameter(1, prefixo + "%")
+                    .getSingleResult();
+            assertEquals(1, aplicados.intValue(), "Changeset ausente: " + prefixo);
+        }
+    }
+
+    @Test
+    @Transactional
+    void bancoDeveImpedirNomeDeCategoriaDuplicadoIgnorandoMaiusculas() {
+        jdbcTemplate.update(
+                "INSERT INTO categoria_material (nome, status) VALUES (?, 'ATIVO')",
+                "Papelaria"
+        );
+
+        assertThrows(DataIntegrityViolationException.class, () ->
+                jdbcTemplate.update(
+                        "INSERT INTO categoria_material (nome, status) VALUES (?, 'ATIVO')",
+                        "PAPELARIA"
+                )
+        );
     }
     @Test
     @Transactional

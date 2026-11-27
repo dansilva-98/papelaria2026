@@ -1,0 +1,13 @@
+$kind: http-request
+url: http://localhost:8080/api/fornecedores
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "razaoSocial": "Distribuidora Escolar Ltda",
+      "cnpj": "12345678000195"
+    }
+order: 1000

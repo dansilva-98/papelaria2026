@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/materiais"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "codigo": "{{materialCode}}",
+      "descricao": "Outro material",
+      "quantidadeEstoque": 10,
+      "precoUnitario": 15,
+      "estoqueMinimo": 2,
+      "dataCadastro": "2026-09-08",
+      "categoriaId": {{categoriaId}},
+      "fornecedorId": null
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 409", function () { pm.response.to.have.status(409); });
+      pm.test("Mensagem correta", function () { pm.expect(pm.response.json().erro).to.eql("Código do material já cadastrado"); });
+    language: text/javascript
+order: 4000

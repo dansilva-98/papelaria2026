@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://localhost:8080/api/materiais
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "codigo": "MAT001",
+      "descricao": "Outro material",
+      "quantidadeEstoque": 10,
+      "precoUnitario": 15,
+      "estoqueMinimo": 2,
+      "dataCadastro": "2026-09-10",
+      "categoriaId": 1,
+      "fornecedorId": null
+    }
+order: 3000
