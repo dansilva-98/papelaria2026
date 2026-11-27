@@ -143,7 +143,7 @@ class MaterialServiceTest {
         Fornecedor fornecedor =
                 fornecedorService.cadastrar(
                         "Distribuidora de Papéis Ltda",
-                        "33333333000133"
+                        "33333333000191"
                 );
 
         Material cadastrado =
