@@ -211,8 +211,10 @@ Tamanho padrão: 20. Máximo: 100.
 
 ## Postman
 
-- [`postman/Papelaria-API.postman_collection.json`](postman/Papelaria-API.postman_collection.json) — coleção **consolidada** (Aulas 10–17): login/refresh/logout, cadastros, estoque, vendas, administração, auditoria e cenários `400/401/403/404/409`. Preencha `adminLogin`, `adminPassword` e `operatorPassword` **localmente** (variáveis vazias no arquivo). O `accessToken` é salvo automaticamente pelo login.
-- `postman/collections/Papelaria2026` e `Papelaria2026 - Testes Completos` — coleções por aula; usam autenticação Bearer com `{{accessToken}}` (defina-o ou execute o `00 - Login`).
+- Importe [Papelaria2026 - Principal - Aulas 00 a 17](postman/Papelaria-API.postman_collection.json) e o [ambiente TESTE LOCAL](postman/Papelaria-TESTE-LOCAL.postman_environment.json). Ajuste a variável baseUrl para o endereço do seu servidor de teste. O ambiente de demonstração usa http://127.0.0.1:18084.
+- Em **00 - Comece por aqui**, verifique o servidor, preencha adminLogin e adminPassword nos valores locais do ambiente e envie o login. O Postman reutiliza o token automaticamente. Use **Preparar dados fictícios para cadastro** antes de criar os exemplos.
+- Para editar materiais, categorias, pessoas, clientes ou colaboradores, busque pelo ID em **Params → Path Variables**. Na requisição de edição rápida, preencha em **Params** só os campos a alterar. Reenvie a busca para conferir. Para outros IDs, limpe os valores da edição anterior antes de preencher os novos.
+- As pastas numeradas seguem as aulas do professor. As coleções em postman/collections são versões anteriores.
 
 ## Estrutura dos pacotes
 
